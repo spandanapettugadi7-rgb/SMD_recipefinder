@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Finder</title>
+
+<style>
+/* ===== GENERAL STYLING ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+}
+
+:root {
+    --primary: #f47b35;
+    --secondary: #388e63;
+    --bg: #fffaf3;
+    --card: #ffffff;
+    --text: #302b27;
+    --muted: #77716b;
+    --border: #eee5da;
+}
+
+body.dark {
+    --bg: #171b19;
+    --card: #242c28;
+    --text: #f5f1eb;
+    --muted: #c0c5c0;
+    --border: #3a443e;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: 0.3s;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+section {
+    padding: 65px 0;
+    scroll-margin-top: 80px;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.section-title span {
+    color: var(--primary);
+}
+
+.section-subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 35px;
+}
+
+/* ===== NAVIGATION ===== */
+header {
+    background: var(--card);
+    box-shadow: 0 3px 15px rgba(0,0,0,0.07);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+nav {
+    height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 25px;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.menu-btn, .theme-btn {
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    background: transparent;
+    color: var(--text);
+}
+
+.menu-btn {
+    display: none;
+}
+
+/* ===== HOME ===== */
+.hero {
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(120deg, #fff0dd, #e2f3e6);
+}
+
+body.dark .hero {
+    background: linear-gradient(120deg, #382b22, #1c352a);
+}
+
+.hero-content {
+    max-width: 750px;
+    margin: auto;
+    padding: 65px 0;
+}
+
+.hero h1 {
+    font-size: 52px;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 13px 28px;
+    text-decoration: none;
+    border-radius: 30px;
+    margin-top: 25px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.hero-btn:hover {
+    transform: translateY(-4px);
+    background: #db6222;
+}
+
+/* ===== SEARCH ===== */
+.search-area {
+    max-width: 750px;
+    margin: 0 auto 25px;
+    display: flex;
+    gap: 10px;
+}
+
+.search-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 20px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    outline: none;
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+}
+
+.search-area input:focus {
+    border-color: var(--primary);
+}
+
+.search-area button, .random-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.search-area button:hover, .random-btn:hover {
+    background: #db6222;
+}
+
+/* ===== CATEGORIES ===== */
+.category-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.category-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.category-btn:hover,
+.category-btn.active {
+    background: var(--secondary);
+    color: white;
+    border-color: var(--secondary);
+}
+
+/* ===== FILTERS ===== */
+.filters {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.filters select {
+    padding: 11px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+}
+
+/* ===== RECIPE CARDS ===== */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 25px;
+}
+
+.recipe-card {
+    background: var(--card);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+    transition: 0.3s;
+    position: relative;
+}
+
+.recipe-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+}
+
+.recipe-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+.recipe-info {
+    padding: 20px;
+}
+
+.recipe-info h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.recipe-info p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.recipe-time {
+    color: var(--secondary);
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.recipe-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-btn {
+    padding: 10px 17px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.view-btn:hover {
+    background: #db6222;
+}
+
+.favorite-btn {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    color: #aaa;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.favorite-btn.active {
+    color: #e84d63;
+}
+
+.no-results {
+    text-align: center;
+    grid-column: 1/-1;
+    padding: 50px 10px;
+    color: var(--muted);
+}
+
+.random-area {
+    text-align: center;
+    margin-top: 35px;
+}
+
+/* ===== RECIPE MODAL ===== */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--card);
+    color: var(--text);
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 15px;
+    padding: 25px;
+    position: relative;
+}
+
+.modal-content img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.close-btn {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.modal-content h2 {
+    color: var(--primary);
+    padding-right: 30px;
+}
+
+.modal-content h3 {
+    margin: 18px 0 10px;
+}
+
+.modal-content ul, .modal-content ol {
+    padding-left: 23px;
+    line-height: 1.9;
+    color: var(--muted);
+}
+
+.details-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    color: var(--secondary);
+    font-weight: bold;
+}
+
+/* ===== ABOUT ===== */
+.about-box {
+    background: var(--card);
+    padding: 35px;
+    border-radius: 15px;
+    text-align: center;
+    line-height: 1.9;
+    color: var(--muted);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+/* ===== FOOTER ===== */
+footer {
+    background: var(--card);
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width: 768px) {
+    .menu-btn {
+        display: block;
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        width: 100%;
+        background: var(--card);
+        flex-direction: column;
+        padding: 25px;
+        gap: 22px;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+
+    .nav-links.active {
+        display: flex;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .search-area {
+        flex-direction: column;
+    }
+
+    .search-area button {
+        width: 100%;
+    }
+
+    .section-title {
+        font-size: 27px;
+    }
+}
+
+@media(max-width: 400px) {
+    .recipe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 92%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<header>
+    <nav class="container">
+
+        <div class="logo">🍲 RecipeFinder</div>
+
+        <button class="menu-btn" id="menuBtn"
+            aria-label="Toggle menu">☰</button>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#recipes">Recipes</a></li>
+            <li><a href="#categories">Categories</a></li>
+            <li><a href="#favorites">Favorites</a></li>
+            <li><a href="#about">About</a></li>
+            <li>
+                <button class="theme-btn" id="themeBtn"
+                    aria-label="Toggle theme">🌙</button>
+            </li>
+        </ul>
+
+    </nav>
+</header>
+
+<!-- ===== HOME ===== -->
+<section class="hero" id="home">
+    <div class="container hero-content">
+
+        <h1>Discover Delicious <span>Recipes!</span></h1>
+
+        <p>
+            Find your favorite recipes, explore new dishes
+            and make every meal special. Search by recipe
+            name or ingredients and start cooking today!
+        </p>
+
+        <a href="#recipes" class="hero-btn">
+            Explore Recipes 🍴
+        </a>
+
+    </div>
+</section>
+
+<!-- ===== RECIPES ===== -->
+<section id="recipes">
+    <div class="container">
+
+        <h2 class="section-title">
+            Find Your <span>Recipe</span>
+        </h2>
+
+        <p class="section-subtitle">
+            Search for your favorite food and discover something delicious.
+        </p>
+
+        <!-- SEARCH -->
+        <div class="search-area">
+            <input type="text" id="searchInput"
+                placeholder="Search recipes or ingredients...">
+
+            <button id="searchBtn">🔍 Search</button>
+        </div>
+
+        <!-- CATEGORIES -->
+        <div id="categories">
+            <h3 style="text-align:center;">Browse Categories</h3>
+
+            <div class="category-list" id="categoryList">
+
+                <button class="category-btn active"
+                    data-category="All">All</button>
+
+                <button class="category-btn"
+                    data-category="Breakfast">🍳 Breakfast</button>
+
+                <button class="category-btn"
+                    data-category="Lunch">🍛 Lunch</button>
+
+                <button class="category-btn"
+                    data-category="Dinner">🍽️ Dinner</button>
+
+                <button class="category-btn"
+                    data-category="Snacks">🍟 Snacks</button>
+
+                <button class="category-btn"
+                    data-category="Desserts">🍰 Desserts</button>
+
+                <button class="category-btn"
+                    data-category="Drinks">🥤 Drinks</button>
+
+            </div>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filters">
+
+            <label for="timeFilter">Cooking Time:</label>
+
+            <select id="timeFilter">
+                <option value="all">All Times</option>
+                <option value="15">Under 15 Minutes</option>
+                <option value="30">Under 30 Minutes</option>
+                <option value="60">Under 60 Minutes</option>
+            </select>
+
+            <button class="random-btn" id="randomBtn">
+                🎲 Random Recipe
+            </button>
+
+        </div>
+
+        <!-- RECIPE CARDS -->
+        <div class="recipe-grid" id="recipeGrid"></div>
+
+    </div>
+</section>
+
+<!-- ===== FAVORITES ===== -->
+<section id="favorites">
+    <div class="container">
+
+        <h2 class="section-title">
+            My <span>Favorite Recipes</span> ❤️
+        </h2>
+
+        <p class="section-subtitle">
+            Your saved recipes are waiting for you!
+        </p>
+
+        <div class="recipe-grid" id="favoriteGrid"></div>
+
+    </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+    <div class="container">
+
+        <h2 class="section-title">
+            About <span>Us</span>
+        </h2>
+
+        <div class="about-box">
+            <p>
+                Welcome to Recipe Finder! Our goal is to make
+                cooking simple, enjoyable and accessible to everyone.
+
+                Discover delicious recipes, search using ingredients,
+                explore different food categories and save your
+                favorite dishes.
+
+                Whether you are a beginner or an experienced cook,
+                Recipe Finder helps you discover your next delicious meal!
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <p>🍲 Recipe Finder | Made with ❤️ using HTML, CSS & JavaScript</p>
+    <p style="margin-top:8px;">© 2026 All Rights Reserved.</p>
+</footer>
+
+<!-- ===== RECIPE DETAILS MODAL ===== -->
+<div class="modal" id="recipeModal"
+    role="dialog" aria-modal="true"
+    aria-labelledby="modalTitle">
+
+    <div class="modal-content">
+
+        <button class="close-btn" id="closeModal"
+            aria-label="Close">&times;</button>
+
+        <div id="modalDetails"></div>
+
+    </div>
+</div>
+
+
+<script>
+
+/* =====================================
+   RECIPE DATA
+===================================== */
+
+const recipes = [
+
+{
+id:1,
+name:"Masala Dosa",
+category:"Breakfast",
+time:30,
+prep:10,
+cook:20,
+servings:2,
+description:"Crispy dosa filled with delicious potato masala.",
+image:"https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=700",
+ingredients:[
+"2 cups dosa batter",
+"3 potatoes",
+"1 onion",
+"2 green chillies",
+"1/2 teaspoon mustard seeds",
+"Turmeric powder",
+"Salt and oil"
+],
+steps:[
+"Boil the potatoes and mash them.",
+"Heat oil in a pan and add mustard seeds.",
+"Add onions, green chillies and turmeric.",
+"Add mashed potatoes and salt. Mix well.",
+"Spread dosa batter on a hot pan.",
+"Add potato masala and fold the dosa. Serve hot."
+]
+},
+
+{
+id:2,
+name:"Vegetable Sandwich",
+category:"Breakfast",
+time:15,
+prep:10,
+cook:5,
+servings:2,
+description:"Healthy and tasty sandwich with fresh vegetables.",
+image:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=700",
+ingredients:[
+"4 bread slices",
+"1 tomato",
+"1 cucumber",
+"1 onion",
+"Butter",
+"Green chutney",
+"Salt and pepper"
+],
+steps:[
+"Wash and slice all vegetables.",
+"Apply butter and green chutney on bread.",
+"Arrange vegetables on the bread.",
+"Sprinkle salt and pepper.",
+"Cover with another bread slice.",
+"Toast until golden and serve."
+]
+},
+
+{
+id:3,
+name:"Vegetable Fried Rice",
+category:"Lunch",
+time:25,
+prep:10,
+cook:15,
+servings:2,
+description:"Flavorful rice cooked with fresh vegetables.",
+image:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=700",
+ingredients:[
+"2 cups cooked rice",
+"1 carrot",
+"1/2 cup beans",
+"1 capsicum",
+"2 tablespoons oil",
+"Soy sauce",
+"Salt and pepper"
+],
+steps:[
+"Heat oil in a pan.",
+"Add chopped vegetables and stir fry.",
+"Add soy sauce, salt and pepper.",
+"Add cooked rice.",
+"Mix everything gently.",
+"Cook for a few minutes and serve."
+]
+},
+
+{
+id:4,
+name:"Paneer Butter Masala",
+category:"Dinner",
+time:35,
+prep:10,
+cook:25,
+servings:3,
+description:"Creamy and delicious Indian paneer curry.",
+image:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=700",
+ingredients:[
+"200g paneer",
+"2 tomatoes",
+"1 onion",
+"2 tablespoons butter",
+"Fresh cream",
+"Ginger garlic paste",
+"Indian spices"
+],
+steps:[
+"Heat butter in a pan.",
+"Add onions and ginger garlic paste.",
+"Add tomatoes and spices. Cook until soft.",
+"Blend the mixture into a smooth gravy.",
+"Add paneer cubes and simmer.",
+"Add cream and serve hot."
+]
+},
+
+{
+id:5,
+name:"Vegetable Biryani",
+category:"Lunch",
+time:45,
+prep:15,
+cook:30,
+servings:3,
+description:"Aromatic basmati rice with vegetables and spices.",
+image:"https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700",
+ingredients:[
+"2 cups basmati rice",
+"1 carrot",
+"1 cup mixed vegetables",
+"1 onion",
+"Mint leaves",
+"Biryani masala",
+"Salt and oil"
+],
+steps:[
+"Wash and soak basmati rice.",
+"Heat oil and fry sliced onions.",
+"Add vegetables and biryani masala.",
+"Add mint leaves and salt.",
+"Add rice and sufficient water.",
+"Cook until rice is soft and fluffy."
+]
+},
+
+{
+id:6,
+name:"French Fries",
+category:"Snacks",
+time:20,
+prep:10,
+cook:10,
+servings:2,
+description:"Crispy golden potato fries for snack time.",
+image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=700",
+ingredients:[
+"3 potatoes",
+"Oil",
+"Salt",
+"Black pepper",
+"Chilli powder"
+],
+steps:[
+"Peel and cut potatoes into thin strips.",
+"Wash and dry the potato strips.",
+"Heat oil in a pan.",
+"Cook the potatoes until golden and crisp.",
+"Drain excess oil.",
+"Add salt and spices before serving."
+]
+},
+
+{
+id:7,
+name:"Chocolate Cake",
+category:"Desserts",
+time:50,
+prep:15,
+cook:35,
+servings:6,
+description:"Soft and delicious chocolate cake.",
+image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700",
+ingredients:[
+"1 cup flour",
+"1/2 cup cocoa powder",
+"1 cup sugar",
+"2 eggs",
+"1/2 cup milk",
+"1/2 cup butter",
+"1 teaspoon baking powder"
+],
+steps:[
+"Preheat the oven to 180°C.",
+"Mix flour, cocoa and baking powder.",
+"Beat eggs, sugar, butter and milk.",
+"Combine wet and dry ingredients.",
+"Pour into a greased cake pan.",
+"Bake until a toothpick comes out clean."
+]
+},
+
+{
+id:8,
+name:"Fruit Salad",
+category:"Desserts",
+time:10,
+prep:10,
+cook:0,
+servings:2,
+description:"Refreshing fruit salad with seasonal fruits.",
+image:"https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=700",
+ingredients:[
+"1 apple",
+"1 banana",
+"1 orange",
+"1 cup grapes",
+"1/2 cup pomegranate",
+"Honey"
+],
+steps:[
+"Wash all the fruits.",
+"Peel and chop them into small pieces.",
+"Add all fruits into a bowl.",
+"Drizzle honey on top.",
+"Mix gently and serve fresh."
+]
+},
+
+{
+id:9,
+name:"Mango Smoothie",
+category:"Drinks",
+time:5,
+prep:5,
+cook:0,
+servings:2,
+description:"A creamy and refreshing mango drink.",
+image:"https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=700",
+ingredients:[
+"1 ripe mango",
+"1 cup milk",
+"2 tablespoons yogurt",
+"1 teaspoon honey",
+"Ice cubes"
+],
+steps:[
+"Peel and chop the mango.",
+"Add mango pieces into a blender.",
+"Add milk, yogurt and honey.",
+"Blend until smooth.",
+"Add ice cubes.",
+"Pour into glasses and serve."
+]
+},
+
+{
+id:10,
+name:"Samosa",
+category:"Snacks",
+time:40,
+prep:20,
+cook:20,
+servings:4,
+description:"Crispy pastry filled with spicy potato mixture.",
+image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=700",
+ingredients:[
+"2 cups flour",
+"3 potatoes",
+"Green peas",
+"Green chillies",
+"Cumin seeds",
+"Salt",
+"Oil"
+],
+steps:[
+"Prepare dough using flour, salt and oil.",
+"Boil and mash the potatoes.",
+"Mix potatoes with peas and spices.",
+"Roll dough and shape into cones.",
+"Fill with potato mixture and seal.",
+"Cook until golden and crispy."
+]
+},
+
+{
+id:11,
+name:"Pancakes",
+category:"Breakfast",
+time:20,
+prep:10,
+cook:10,
+servings:3,
+description:"Soft fluffy pancakes perfect for breakfast.",
+image:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=700",
+ingredients:[
+"1 cup flour",
+"1 egg",
+"1 cup milk",
+"2 tablespoons sugar",
+"1 teaspoon baking powder",
+"Butter",
+"Honey"
+],
+steps:[
+"Mix flour, sugar and baking powder.",
+"Add egg and milk.",
+"Whisk until smooth.",
+"Heat a pan and add butter.",
+"Pour batter and cook both sides.",
+"Serve with honey."
+]
+},
+
+{
+id:12,
+name:"Fresh Lemon Juice",
+category:"Drinks",
+time:5,
+prep:5,
+cook:0,
+servings:2,
+description:"Refreshing homemade lemon drink.",
+image:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=700",
+ingredients:[
+"2 lemons",
+"2 glasses of water",
+"2 tablespoons sugar",
+"Black salt",
+"Ice cubes",
+"Mint leaves"
+],
+steps:[
+"Cut lemons and squeeze the juice.",
+"Add water into a glass jug.",
+"Add lemon juice and sugar.",
+"Add black salt and mix.",
+"Add ice cubes and mint leaves.",
+"Serve chilled."
+]
+}
+
+];
